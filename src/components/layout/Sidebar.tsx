@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BookOpen,
   CalendarDays,
@@ -15,6 +15,8 @@ import {
   X,
 } from "lucide-react";
 import { useTheme } from "./ThemeProvider";
+import { AiWizardModal } from "@/components/ai/AiWizardModal";
+import { Lesson } from "@/lib/types";
 
 interface SidebarProps {
   onOpenAiWizard?: () => void;
@@ -28,8 +30,10 @@ const NAV_ITEMS = [
 
 export function Sidebar({ onOpenAiWizard }: SidebarProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const { theme, toggleTheme } = useTheme();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [localWizardOpen, setLocalWizardOpen] = useState(false);
 
   // Hide sidebar in Live Lesson mode for distraction-free teaching
   if (pathname.endsWith("/live")) {
@@ -84,7 +88,7 @@ export function Sidebar({ onOpenAiWizard }: SidebarProps) {
             if (onOpenAiWizard) {
               onOpenAiWizard();
             } else {
-              window.dispatchEvent(new CustomEvent("open-ai-wizard"));
+              setLocalWizardOpen(true);
             }
           }}
           className="flex w-full items-center justify-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-all hover:opacity-95 active:scale-[0.99] cursor-pointer shadow-xs"
@@ -265,6 +269,15 @@ export function Sidebar({ onOpenAiWizard }: SidebarProps) {
       >
         {sidebarContent}
       </aside>
+
+      <AiWizardModal
+        open={localWizardOpen}
+        onClose={() => setLocalWizardOpen(false)}
+        onCreated={(lesson: Lesson) => {
+          setLocalWizardOpen(false);
+          router.push(`/lessons/${lesson.id}`);
+        }}
+      />
     </>
   );
 }
