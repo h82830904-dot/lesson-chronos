@@ -30,7 +30,7 @@ export function AiWizardModal({
   const [topic, setTopic] = useState("");
   const [goal, setGoal] = useState("");
   const [durationMinutes, setDurationMinutes] = useState(45);
-  const [date, setDate] = useState(() => formatDateISO(new Date()));
+  const [date, setDate] = useState("");
   const [timeSlot, setTimeSlot] = useState("09:30");
 
   const [loading, setLoading] = useState(false);
@@ -128,7 +128,7 @@ export function AiWizardModal({
         title: topic.trim(),
         subject,
         grade,
-        date,
+        date: date || formatDateISO(new Date()),
         timeSlot,
         totalDurationMinutes: durationMinutes,
         status: "ready",

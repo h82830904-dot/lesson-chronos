@@ -1,4 +1,15 @@
+import { useSyncExternalStore } from "react";
 import { Grade, Lesson, Subject } from "./types";
+
+const emptySubscribe = () => () => {};
+
+export function useIsClient(): boolean {
+  return useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+}
 
 const STORAGE_KEY = "chronograph_lessons_v1";
 

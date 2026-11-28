@@ -15,7 +15,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Lesson } from "@/lib/types";
-import { getLessonById, upsertLesson } from "@/lib/store";
+import { getLessonById, upsertLesson, useIsClient } from "@/lib/store";
 
 interface LiveLessonViewProps {
   lessonId: string;
@@ -30,33 +30,30 @@ function formatSeconds(sec: number): string {
 
 export function LiveLessonView({ lessonId }: LiveLessonViewProps) {
   const router = useRouter();
-  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const mounted = useIsClient();
+  const lesson: Lesson | null = mounted ? getLessonById(lessonId) ?? null : null;
   const [activeStageIdx, setActiveStageIdx] = useState(0);
-  const [secondsLeft, setSecondsLeft] = useState(0);
+  const [secondsOverride, setSecondsOverride] = useState<number | null>(null);
   const [running, setRunning] = useState(false);
 
-  useEffect(() => {
-    const found = getLessonById(lessonId);
-    if (found) {
-      setLesson(found);
-      const firstDuration = found.timeline[0]?.durationMinutes || 5;
-      setSecondsLeft(firstDuration * 60);
-    }
-  }, [lessonId]);
+  const defaultStageSeconds =
+    (lesson?.timeline[activeStageIdx]?.durationMinutes || 5) * 60;
+  const secondsLeft = secondsOverride ?? defaultStageSeconds;
 
   useEffect(() => {
     if (!running) return;
     const timer = window.setInterval(() => {
-      setSecondsLeft((prev) => {
-        if (prev <= 1) {
+      setSecondsOverride((prev) => {
+        const current = prev ?? defaultStageSeconds;
+        if (current <= 1) {
           setRunning(false);
           return 0;
         }
-        return prev - 1;
+        return current - 1;
       });
     }, 1000);
     return () => window.clearInterval(timer);
-  }, [running]);
+  }, [running, defaultStageSeconds]);
 
   if (!lesson) {
     return (
@@ -75,12 +72,12 @@ export function LiveLessonView({ lessonId }: LiveLessonViewProps) {
     if (idx < 0 || idx >= stages.length) return;
     setRunning(false);
     setActiveStageIdx(idx);
-    setSecondsLeft((stages[idx]?.durationMinutes || 5) * 60);
+    setSecondsOverride((stages[idx]?.durationMinutes || 5) * 60);
   };
 
   const handleReset = () => {
     setRunning(false);
-    setSecondsLeft((activeStage?.durationMinutes || 5) * 60);
+    setSecondsOverride((activeStage?.durationMinutes || 5) * 60);
   };
 
   const handleCompleteLesson = () => {

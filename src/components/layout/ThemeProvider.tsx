@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { useIsClient } from "@/lib/store";
 
 type Theme = "light" | "dark";
 
@@ -15,22 +16,23 @@ const ThemeContext = createContext<ThemeContextValue>({
 });
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setTheme] = useState<Theme>("light");
+  const isClient = useIsClient();
+  const [themeOverride, setThemeOverride] = useState<Theme | null>(null);
+
+  const savedTheme: Theme =
+    isClient && window.localStorage.getItem("chronograph-theme") === "dark"
+      ? "dark"
+      : "light";
+  const theme: Theme = themeOverride ?? savedTheme;
 
   useEffect(() => {
-    const saved = window.localStorage.getItem("chronograph-theme") as Theme | null;
-    const initial: Theme = saved === "dark" ? "dark" : "light";
-    setTheme(initial);
-    document.documentElement.classList.toggle("dark", initial === "dark");
-  }, []);
+    document.documentElement.classList.toggle("dark", theme === "dark");
+  }, [theme]);
 
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const next: Theme = prev === "light" ? "dark" : "light";
-      window.localStorage.setItem("chronograph-theme", next);
-      document.documentElement.classList.toggle("dark", next === "dark");
-      return next;
-    });
+    const next: Theme = theme === "light" ? "dark" : "light";
+    window.localStorage.setItem("chronograph-theme", next);
+    setThemeOverride(next);
   };
 
   return (

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Check, Copy, Download, FileDown, Printer } from "lucide-react";
 import { Lesson } from "@/lib/types";
 import { downloadMarkdown, lessonToMarkdown } from "@/lib/export";
@@ -12,6 +12,15 @@ interface ExportMenuProps {
 export function ExportMenu({ lesson }: ExportMenuProps) {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const handleCopyMarkdown = async () => {
     try {

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -27,39 +27,39 @@ import {
   Subject,
   TimelineStage,
 } from "@/lib/types";
-import { deleteLesson, getLessonById, upsertLesson } from "@/lib/store";
+import { deleteLesson, getLessonById, upsertLesson, useIsClient } from "@/lib/store";
 import { ExportMenu } from "@/components/export/ExportMenu";
 
 interface LessonEditorProps {
   lessonId: string;
 }
 
+let stageCounter = 0;
+function createStageId(): string {
+  stageCounter += 1;
+  return `st-custom-${stageCounter}`;
+}
+
 export function LessonEditor({ lessonId }: LessonEditorProps) {
   const router = useRouter();
-  const [lesson, setLesson] = useState<Lesson | null>(null);
-  const [notFound, setNotFound] = useState(false);
+  const mounted = useIsClient();
+  const [editedLesson, setEditedLesson] = useState<Lesson | null>(null);
   const [savedNotice, setSavedNotice] = useState(false);
   const [refiningId, setRefiningId] = useState<string | null>(null);
   const [refineError, setRefineError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const found = getLessonById(lessonId);
-    if (!found) {
-      setNotFound(true);
-    } else {
-      setLesson(found);
-    }
-  }, [lessonId]);
+  const initialLesson = mounted ? getLessonById(lessonId) ?? null : null;
+  const lesson = editedLesson ?? initialLesson;
+  const notFound = mounted && !lesson;
 
   const updateLesson = (patch: Partial<Lesson>) => {
-    setLesson((prev) => {
-      if (!prev) return prev;
-      const next = { ...prev, ...patch };
-      upsertLesson(next);
-      setSavedNotice(true);
-      window.setTimeout(() => setSavedNotice(false), 1500);
-      return next;
-    });
+    const base = editedLesson ?? initialLesson;
+    if (!base) return;
+    const next = { ...base, ...patch };
+    upsertLesson(next);
+    setEditedLesson(next);
+    setSavedNotice(true);
+    window.setTimeout(() => setSavedNotice(false), 1500);
   };
 
   const updateStage = (stageId: string, patch: Partial<TimelineStage>) => {
@@ -73,7 +73,7 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
   const addStage = () => {
     if (!lesson) return;
     const newStage: TimelineStage = {
-      id: `st-${Date.now()}`,
+      id: createStageId(),
       title: "Новый этап урока",
       durationMinutes: 5,
       description: "",
@@ -188,7 +188,15 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
   );
   const timeMismatch = totalScheduledMinutes !== lesson.totalDurationMinutes;
 
-  let runningMinute = 0;
+  const stageRanges = lesson.timeline.reduce<Array<{ start: number; end: number }>>(
+    (acc, st) => {
+      const start = acc.length > 0 ? acc[acc.length - 1].end : 0;
+      const end = start + (Number(st.durationMinutes) || 0);
+      acc.push({ start, end });
+      return acc;
+    },
+    []
+  );
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-6 sm:px-8 lg:py-8 print-clean">
@@ -438,9 +446,7 @@ export function LessonEditor({ lessonId }: LessonEditorProps) {
 
         <div className="space-y-3">
           {lesson.timeline.map((stage, index) => {
-            const startMin = runningMinute;
-            runningMinute += Number(stage.durationMinutes) || 0;
-            const endMin = runningMinute;
+            const { start: startMin, end: endMin } = stageRanges[index];
 
             return (
               <div

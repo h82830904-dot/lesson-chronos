@@ -17,7 +17,7 @@ import {
   STATUS_LABELS,
   SUBJECT_ACCENTS,
 } from "@/lib/types";
-import { createBlankLesson, formatDateISO, loadLessons } from "@/lib/store";
+import { createBlankLesson, formatDateISO, loadLessons, useIsClient } from "@/lib/store";
 import { AiWizardModal } from "@/components/ai/AiWizardModal";
 
 function getWeekBounds() {
@@ -50,21 +50,30 @@ function formatReadableDate(dateStr: string): string {
 
 export function DashboardView() {
   const router = useRouter();
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
+  const [refreshTick, setRefreshTick] = useState(0);
   const [wizardOpen, setWizardOpen] = useState(false);
 
-  useEffect(() => {
-    setLessons(loadLessons());
-    setMounted(true);
+  const lessons = mounted ? loadLessons() : [];
+  void refreshTick;
 
+  useEffect(() => {
     const openHandler = () => setWizardOpen(true);
     window.addEventListener("open-ai-wizard", openHandler);
     return () => window.removeEventListener("open-ai-wizard", openHandler);
   }, []);
 
-  const todayISO = formatDateISO(new Date());
-  const { startISO, endISO } = getWeekBounds();
+  const todayISO = mounted ? formatDateISO(new Date()) : "";
+  const { startISO, endISO } = mounted
+    ? getWeekBounds()
+    : { startISO: "", endISO: "" };
+  const todayLabel = mounted
+    ? new Date().toLocaleDateString("ru-RU", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      })
+    : "Сегодня";
 
   const todayLessons = lessons
     .filter((l) => l.date === todayISO)
@@ -83,7 +92,7 @@ export function DashboardView() {
   };
 
   const handleCreatedWithAi = (lesson: Lesson) => {
-    setLessons(loadLessons());
+    setRefreshTick((t) => t + 1);
     setWizardOpen(false);
     router.push(`/lessons/${lesson.id}`);
   };
@@ -97,11 +106,7 @@ export function DashboardView() {
             className="text-xs font-medium uppercase tracking-wider"
             style={{ color: "var(--accent)" }}
           >
-            {new Date().toLocaleDateString("ru-RU", {
-              weekday: "long",
-              day: "numeric",
-              month: "long",
-            })}
+            {todayLabel}
           </p>
           <h1 className="font-editorial mt-1 text-3xl font-semibold tracking-tight sm:text-4xl">
             Сегодня и эта неделя

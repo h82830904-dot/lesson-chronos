@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter, JetBrains_Mono, Lora } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/layout/ThemeProvider";
@@ -39,7 +40,9 @@ export default function RootLayout({
       <body className="min-h-full">
         <ThemeProvider>
           <div className="min-h-screen lg:flex">
-            <Sidebar />
+            <Suspense fallback={null}>
+              <Sidebar />
+            </Suspense>
             <main className="flex-1 lg:pl-64 print-clean">{children}</main>
           </div>
         </ThemeProvider>

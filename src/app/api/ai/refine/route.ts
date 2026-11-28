@@ -1,8 +1,6 @@
 import { NextRequest } from "next/server";
 import { GEMINI_MODEL, getGeminiClient } from "@/lib/gemini";
 
-export const runtime = "nodejs";
-
 export async function POST(req: NextRequest) {
   try {
     const body = await req.json();

@@ -1,48 +1,38 @@
 "use client";
 
-import React, { Suspense, useEffect, useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FilePlus2, Play, Search } from "lucide-react";
 import {
   GRADES,
   Grade,
-  Lesson,
   LessonStatus,
   STATUS_LABELS,
   SUBJECTS,
   SUBJECT_ACCENTS,
   Subject,
 } from "@/lib/types";
-import { createBlankLesson, loadLessons } from "@/lib/store";
+import { createBlankLesson, loadLessons, useIsClient } from "@/lib/store";
 
 function LibraryContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const initialGrade = searchParams.get("grade");
-
-  const [lessons, setLessons] = useState<Lesson[]>([]);
-  const [query, setQuery] = useState("");
-  const [gradeFilter, setGradeFilter] = useState<Grade | "all">(
+  const urlGrade: Grade | "all" =
     initialGrade === "9" || initialGrade === "10" || initialGrade === "11"
       ? (Number(initialGrade) as Grade)
-      : "all"
-  );
+      : "all";
+
+  const mounted = useIsClient();
+  const lessons = mounted ? loadLessons() : [];
+  const [query, setQuery] = useState("");
+  const [gradeOverride, setGradeOverride] = useState<Grade | "all" | null>(null);
   const [subjectFilter, setSubjectFilter] = useState<Subject | "all">("all");
   const [statusFilter, setStatusFilter] = useState<LessonStatus | "all">("all");
 
-  useEffect(() => {
-    setLessons(loadLessons());
-  }, []);
-
-  useEffect(() => {
-    const g = searchParams.get("grade");
-    if (g === "9" || g === "10" || g === "11") {
-      setGradeFilter(Number(g) as Grade);
-    } else if (!g) {
-      setGradeFilter("all");
-    }
-  }, [searchParams]);
+  const gradeFilter = gradeOverride ?? urlGrade;
+  const setGradeFilter = (val: Grade | "all") => setGradeOverride(val);
 
   const filtered = lessons.filter((l) => {
     if (gradeFilter !== "all" && l.grade !== gradeFilter) return false;

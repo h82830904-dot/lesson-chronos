@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
-import { Lesson, SUBJECT_ACCENTS } from "@/lib/types";
-import { createBlankLesson, formatDateISO, loadLessons } from "@/lib/store";
+import { SUBJECT_ACCENTS } from "@/lib/types";
+import { createBlankLesson, formatDateISO, loadLessons, useIsClient } from "@/lib/store";
 
 type ViewMode = "week" | "month";
 
@@ -22,13 +22,23 @@ function getMonday(d: Date): Date {
 
 export function ScheduleView() {
   const router = useRouter();
-  const [lessons, setLessons] = useState<Lesson[]>([]);
+  const mounted = useIsClient();
   const [viewMode, setViewMode] = useState<ViewMode>("week");
-  const [cursorDate, setCursorDate] = useState<Date>(() => new Date());
+  const [cursorOverride, setCursorOverride] = useState<Date | null>(null);
 
-  useEffect(() => {
-    setLessons(loadLessons());
-  }, []);
+  const lessons = mounted ? loadLessons() : [];
+  const cursorDate = cursorOverride ?? (mounted ? new Date() : null);
+
+  if (!cursorDate) {
+    return (
+      <div
+        className="mx-auto max-w-6xl px-5 py-8 text-sm sm:px-8"
+        style={{ color: "var(--text-secondary)" }}
+      >
+        Загрузка расписания...
+      </div>
+    );
+  }
 
   const handleShift = (dir: -1 | 1) => {
     const next = new Date(cursorDate);
@@ -37,7 +47,7 @@ export function ScheduleView() {
     } else {
       next.setMonth(next.getMonth() + dir);
     }
-    setCursorDate(next);
+    setCursorOverride(next);
   };
 
   const handleCreateOnDate = (dateISO: string) => {
@@ -142,7 +152,7 @@ export function ScheduleView() {
             </button>
             <button
               type="button"
-              onClick={() => setCursorDate(new Date())}
+              onClick={() => setCursorOverride(new Date())}
               className="rounded-lg border px-3 py-1.5 text-xs font-medium cursor-pointer"
               style={{
                 backgroundColor: "var(--bg-surface)",
