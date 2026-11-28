@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Хронограф (LessonChronos)
 
-## Getting Started
+Планировщик уроков для учителей гуманитарного профиля — история, литература, обществознание, языки — в 9–11 классах.
 
-First, run the development server:
+Приложение помогает не просто составить конспект, а выстроить хронологию урока по минутам, держать под рукой заметки и цитаты, провести занятие по таймеру и выгрузить готовый план в PDF или Markdown.
+
+## Возможности
+
+- **Дашборд «Сегодня и эта неделя»** — ближайшие уроки со статусами «Черновик», «Готов», «Проведён».
+- **Создание урока с ИИ** — стриминговая генерация хронологии, заметок учителя, раздаточных материалов и критериев оценивания через Gemini 3.1 Flash Lite.
+- **Блочный редактор** — этапы с минутами, перестановка, добавление и удаление, автоподсчёт времени, точечная ИИ-доработка этапов.
+- **Расписание** — вид «Неделя» / «Месяц» с цветовыми метками предметов.
+- **Библиотека** — поиск и фильтры по классам (9/10/11), предметам и статусам.
+- **Режим «Проведение урока»** — живой таймер этапа, прогресс-бар урока, заметки на экране.
+- **Экспорт** — печать в PDF (`@media print`) и Markdown (скачивание `.md` и копирование).
+- **Темы** — светлая и тёмная, редакционный минимализм с терракотовым акцентом.
+
+## Стек
+
+Next.js 16 (App Router, Turbopack) · TypeScript · Tailwind CSS v4 · `@google/genai` · `lucide-react` · Playwright.
+
+Данные хранятся в `localStorage` и предзаполняются демонстрационными уроками, поэтому приложение работает сразу, без регистрации.
+
+## Локальный запуск
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Переменные окружения
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+ИИ-функции используют Gemini. Создайте `.env.local`:
 
-## Learn More
+```bash
+GEMINI_API_KEY=ваш_ключ
+```
 
-To learn more about Next.js, take a look at the following resources:
+Ключ можно выпустить бесплатно в [Google AI Studio](https://aistudio.google.com/apikey). Без ключа приложение работает, но `/api/ai/*` возвращает `503`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Проверки
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+npx playwright test
+```
 
-## Deploy on Vercel
+## Деплой на Netlify (CLI)
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install -g netlify-cli
+netlify login
+netlify link --id <project-id>        # или netlify sites:create --name lesson-chronos
+netlify env:set GEMINI_API_KEY "ваш_ключ"
+netlify deploy --build --prod
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Продакшн-деплой: **https://lesson-chronos.netlify.app**
+
+Чтобы деплой запускался на каждый пуш, выполните `netlify init` в терминале и подключите GitHub-репозиторий — Netlify создаст CI-сборку из ветки `master`.
+
+## Документация
+
+- [PRD.md](PRD.md) — продукт, сценарии, требования.
+- [SPEC.md](SPEC.md) — архитектура, модель данных, API и дизайн-токены.
+- [TASKS.md](TASKS.md) — план реализации по шагам.

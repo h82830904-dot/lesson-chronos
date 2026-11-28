@@ -47,3 +47,10 @@ next-env.d.ts
 /playwright/.cache/
 
 .vercel
+
+# Local Netlify folder
+.netlify
+
+# Local agent tooling installed by netlify init
+/.agents/
+/opencode.jsonc

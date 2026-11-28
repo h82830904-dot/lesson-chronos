@@ -12,7 +12,7 @@
 - **Тестирование и качество:**
   - ESLint + TypeScript (`tsc --noEmit`)
   - Playwright (`@playwright/test`) для сквозных E2E-тестов
-- **Деплой:** GitHub (через `gh` CLI) + Vercel (через `vercel` CLI)
+- **Деплой:** GitHub (через `gh` CLI) + Netlify (через `netlify` CLI)
 
 ---
 
@@ -150,4 +150,4 @@ export interface Lesson {
    - Работу режима «Проведение урока» (запуск/пауза таймера, переключение этапа).
    - Экспорт в Markdown и открытие мастера создания с ИИ (с моком или проверкой API).
 4. После каждого крупного шага выполнен `git commit`.
-5. Код опубликован в GitHub (`gh`) и задеплоен на Vercel (`vercel`).
+5. Код опубликован в GitHub (`gh`) и задеплоен на Netlify (`netlify`).
