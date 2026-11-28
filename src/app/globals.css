@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  --bg-page: #faf8f5;
+  --bg-surface: #ffffff;
+  --bg-sidebar: #f3efe9;
+  --bg-subtle: #eee9e1;
+  --text-primary: #1f1d1a;
+  --text-secondary: #6b655e;
+  --text-muted: #968e84;
+  --border-color: #e6e0d8;
+  --accent: #9b3b32;
+  --accent-hover: #7f2d26;
+  --accent-soft: #f7eae8;
+  --accent-text: #ffffff;
+  --success: #2f6f4e;
+  --success-soft: #e8f3ed;
+  --warning: #a3641c;
+  --warning-soft: #fbf2e4;
+}
+
+.dark {
+  --bg-page: #161412;
+  --bg-surface: #1f1c19;
+  --bg-sidebar: #1a1715;
+  --bg-subtle: #282420;
+  --text-primary: #f2ede7;
+  --text-secondary: #a89f94;
+  --text-muted: #787067;
+  --border-color: #332e29;
+  --accent: #d97368;
+  --accent-hover: #e5887e;
+  --accent-soft: #36211f;
+  --accent-text: #161412;
+  --success: #5cb88a;
+  --success-soft: #1a2e24;
+  --warning: #e09f4c;
+  --warning-soft: #332717;
+}
+
+@theme inline {
+  --color-background: var(--bg-page);
+  --color-foreground: var(--text-primary);
+  --font-serif: var(--font-lora), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+body {
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-editorial {
+  font-family: var(--font-serif);
+}
+
+.font-mono-time {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Delicate scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+  border-radius: 9999px;
+}
+
+/* Print styles for PDF export */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  .print-clean {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100% !important;
+  }
+}
